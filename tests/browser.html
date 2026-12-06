@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pruebas de integración · Calculadora</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 18px;
+            background: #0b1020;
+            color: #e2e8f0;
+            font: 13px/1.6 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+        iframe {
+            position: fixed;
+            top: 0;
+            left: -3000px;
+            width: 390px;
+            height: 780px;
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Pruebas de integración · Calculadora</h1>
+    <pre id="out">Ejecutando…</pre>
+    <iframe id="frame" src="../index.html" title="Calculadora bajo prueba"></iframe>
+    <script src="./browser-runner.js"></script>
+</body>
+</html>

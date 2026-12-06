@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Calculadora</title>
+    <meta name="description" content="Calculadora web rápida y accesible: operaciones con precedencia, porcentajes, historial, tema claro/oscuro y atajos de teclado.">
+    <meta name="theme-color" content="#0b1020">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236366f1'/%3E%3Crect x='18' y='24' width='28' height='5' rx='2.5' fill='%23fff'/%3E%3Crect x='18' y='36' width='28' height='5' rx='2.5' fill='%23fff'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        // Aplica el tema antes del primer pintado para evitar el destello blanco.
+        (function () {
+            try {
+                var params = new URLSearchParams(window.location.search);
+                var fromUrl = params.get('theme');
+                var stored = window.localStorage.getItem('calculadora.tema');
+                var systemLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+                var theme = (fromUrl === 'light' || fromUrl === 'dark') ? fromUrl
+                    : (stored === 'light' || stored === 'dark') ? stored
+                    : (systemLight ? 'light' : 'dark');
+                document.documentElement.dataset.theme = theme;
+            } catch (error) {
+                document.documentElement.dataset.theme = 'dark';
+            }
+        })();
+    </script>
+</head>
+<body>
+    <main class="app">
+        <section class="calculator" id="calculator" aria-label="Calculadora">
+            <header class="calc-header">
+                <div class="brand">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="3" width="16" height="18" rx="4"></rect>
+                            <path d="M8 7.5h8M8 12h2M8 16.5h2M14 12h2M14 16.5h2"></path>
+                        </svg>
+                    </span>
+                    <span class="brand-name">Calculadora</span>
+                </div>
+
+                <div class="header-actions">
+                    <button type="button" class="icon-btn" id="copy-button" aria-label="Copiar resultado" title="Copiar resultado (Ctrl+C)" disabled>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="9" y="9" width="12" height="12" rx="2.5"></rect>
+                            <path d="M5 15V5.5A2.5 2.5 0 0 1 7.5 3H17"></path>
+                        </svg>
+                    </button>
+                    <button type="button" class="icon-btn" id="theme-toggle" aria-label="Cambiar tema" title="Cambiar tema">
+                        <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4.2"></circle>
+                            <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"></path>
+                        </svg>
+                        <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20.5 13.2A8.6 8.6 0 1 1 10.8 3.5a6.7 6.7 0 0 0 9.7 9.7Z"></path>
+                        </svg>
+                    </button>
+                    <button type="button" class="icon-btn" id="history-toggle" aria-label="Ver historial" aria-expanded="false" aria-controls="history-panel" title="Historial">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3.2 12a8.8 8.8 0 1 0 2.6-6.3"></path>
+                            <path d="M3 4.5V9h4.5"></path>
+                            <path d="M12 7.5V12l3.2 2"></path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="display" id="display">
+                <div class="display-top" id="display-top" aria-hidden="true"></div>
+                <div class="display-main" id="display-main" data-status="input" aria-live="off">0</div>
+            </div>
+
+            <div class="keypad" id="keypad" role="group" aria-label="Teclas de la calculadora">
+                <button type="button" class="key key--function" data-key="clear" aria-label="Borrar todo" aria-keyshortcuts="Escape" title="Borrar todo (Esc)">AC</button>
+                <button type="button" class="key key--function" data-key="delete" aria-label="Borrar el último carácter" aria-keyshortcuts="Backspace" title="Borrar último carácter (Retroceso)">
+                    <svg class="key-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 5H9L3 12l6 7h11a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"></path>
+                        <path d="m16.5 9.5-5 5M11.5 9.5l5 5"></path>
+                    </svg>
+                </button>
+                <button type="button" class="key key--function" data-key="%" aria-label="Porcentaje" title="Porcentaje (%)">%</button>
+                <button type="button" class="key key--operator" data-key="/" aria-label="Dividir" aria-keyshortcuts="/" title="Dividir (/)">÷</button>
+
+                <button type="button" class="key" data-key="7" aria-label="7">7</button>
+                <button type="button" class="key" data-key="8" aria-label="8">8</button>
+                <button type="button" class="key" data-key="9" aria-label="9">9</button>
+                <button type="button" class="key key--operator" data-key="*" aria-label="Multiplicar" aria-keyshortcuts="*" title="Multiplicar (*)">×</button>
+
+                <button type="button" class="key" data-key="4" aria-label="4">4</button>
+                <button type="button" class="key" data-key="5" aria-label="5">5</button>
+                <button type="button" class="key" data-key="6" aria-label="6">6</button>
+                <button type="button" class="key key--operator" data-key="-" aria-label="Restar" aria-keyshortcuts="-" title="Restar (-)">−</button>
+
+                <button type="button" class="key" data-key="1" aria-label="1">1</button>
+                <button type="button" class="key" data-key="2" aria-label="2">2</button>
+                <button type="button" class="key" data-key="3" aria-label="3">3</button>
+                <button type="button" class="key key--operator" data-key="+" aria-label="Sumar" aria-keyshortcuts="+" title="Sumar (+)">+</button>
+
+                <button type="button" class="key key--function key--sign" data-key="negate" aria-label="Cambiar signo" title="Cambiar signo (±)">±</button>
+                <button type="button" class="key" data-key="0" aria-label="0">0</button>
+                <button type="button" class="key" data-key="." aria-label="Punto decimal" title="Punto decimal (.)">.</button>
+                <button type="button" class="key key--equals" data-key="=" aria-label="Igual" aria-keyshortcuts="Enter" title="Calcular (=)">=</button>
+            </div>
+
+            <noscript>
+                <p class="hint">Necesitás JavaScript activado para usar la calculadora.</p>
+            </noscript>
+
+            <p class="hint">Teclado: <kbd>0-9</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd> <kbd>Enter</kbd> <kbd>Retroceso</kbd> <kbd>Esc</kbd></p>
+        </section>
+    </main>
+
+    <aside class="history" id="history-panel" role="dialog" aria-modal="true" aria-labelledby="history-title" aria-hidden="true" tabindex="-1" inert>
+        <div class="history-header">
+            <h2 class="history-title" id="history-title">Historial</h2>
+            <div class="history-actions">
+                <button type="button" class="icon-btn" id="history-clear" aria-label="Borrar historial" title="Borrar historial" disabled>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9L17.5 7M10.5 11v5M13.5 11v5"></path>
+                    </svg>
+                </button>
+                <button type="button" class="icon-btn" id="history-close" aria-label="Cerrar historial" title="Cerrar">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6 6 18"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <p class="history-empty" id="history-empty">Todavía no hay cálculos. Los resultados van a aparecer acá.</p>
+        <ul class="history-list" id="history-list"></ul>
+    </aside>
+
+    <div class="backdrop" id="backdrop"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="engine.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

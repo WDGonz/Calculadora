@@ -1,0 +1,17 @@
+{
+    "name": "calculadora",
+    "version": "2.0.0",
+    "private": true,
+    "description": "Calculadora web sin dependencias: precedencia de operadores, historial, temas y atajos de teclado.",
+    "scripts": {
+        "start": "node tools/serve.mjs",
+        "test": "node tests/engine.test.mjs",
+        "test:browser": "node tests/browser.test.mjs"
+    },
+    "keywords": [
+        "calculadora",
+        "vanilla-js",
+        "accesibilidad"
+    ],
+    "license": "MIT"
+}
